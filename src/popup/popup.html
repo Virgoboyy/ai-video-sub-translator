@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Sub Translator</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <h1>AI Sub Translator</h1>
+          <p class="subtitle">Anh / Trung → Tiếng Việt</p>
+        </div>
+      </div>
+      <label class="switch" title="Bật / Tắt dịch phụ đề">
+        <input type="checkbox" id="enabled" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="quick-actions">
+      <button id="btnPickElement" class="action-btn primary" type="button">
+        <span class="icon">🎯</span>
+        <div>
+          <div class="btn-title">Chọn chữ phụ đề</div>
+          <div class="btn-sub">Click vào phụ đề mềm (CC)</div>
+        </div>
+      </button>
+      <button id="btnPickRegion" class="action-btn accent" type="button">
+        <span class="icon">📐</span>
+        <div>
+          <div class="btn-title">Khoanh vùng Hardsub</div>
+          <div class="btn-sub">AI Vision đọc chữ trên video</div>
+        </div>
+      </button>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Chế độ &amp; Ngôn ngữ</div>
+      <div class="grid-2">
+        <label class="field">
+          <span>Chế độ bắt sub</span>
+          <select id="mode">
+            <option value="auto_soft">Tự động (CC / HTML)</option>
+            <option value="pick_element">Phần tử đã chọn</option>
+            <option value="hardsub_region">Quét vùng (Hardsub)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Ngôn ngữ gốc</span>
+          <select id="sourceLang">
+            <option value="auto">Tự động (Anh / Trung)</option>
+            <option value="en">Tiếng Anh</option>
+            <option value="zh">Tiếng Trung</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>Phong cách dịch AI</span>
+        <select id="style">
+          <option value="natural">Tự nhiên, đời thường</option>
+          <option value="anime_drama">Phim / Drama / Anime (giàu cảm xúc)</option>
+          <option value="literal">Sát nghĩa (học tập / kỹ thuật)</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Cấu hình AI API</div>
+      <label class="field">
+        <span>Nhà cung cấp AI</span>
+        <select id="provider">
+          <option value="gemini">Google Gemini (Nhanh, có Free Tier)</option>
+          <option value="openai">OpenAI / Compatible (GPT, DeepSeek, Ollama)</option>
+        </select>
+      </label>
+
+      <div id="geminiFields">
+        <label class="field">
+          <span>Gemini API Key</span>
+          <div class="input-row">
+            <input type="password" id="geminiApiKey" placeholder="AIza..." autocomplete="off" />
+            <button type="button" class="eye-btn" data-target="geminiApiKey" title="Hiện/Ẩn">👁</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>Model Gemini</span>
+          <input type="text" id="geminiModel" list="geminiModelPresets" placeholder="gemini-3.5-flash" />
+          <datalist id="geminiModelPresets">
+            <option value="gemini-3.5-flash"></option>
+            <option value="gemini-3.5-flash-lite"></option>
+            <option value="gemini-3.5-pro"></option>
+          </datalist>
+        </label>
+      </div>
+
+      <div id="openaiFields" class="hidden">
+        <label class="field">
+          <span>API Key</span>
+          <div class="input-row">
+            <input type="password" id="openaiApiKey" placeholder="sk-..." autocomplete="off" />
+            <button type="button" class="eye-btn" data-target="openaiApiKey" title="Hiện/Ẩn">👁</button>
+          </div>
+        </label>
+        <div class="grid-2">
+          <label class="field">
+            <span>Base URL</span>
+            <input type="text" id="openaiBaseUrl" placeholder="https://api.openai.com/v1" />
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input type="text" id="openaiModel" placeholder="gpt-4o-mini" />
+          </label>
+        </div>
+      </div>
+
+      <div class="test-row">
+        <button id="btnTestApi" class="secondary-btn" type="button">Lưu &amp; Kiểm tra kết nối</button>
+        <span id="testStatus" class="status-text"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Hiển thị phụ đề</div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="showOriginal" />
+        <span>Hiển thị song ngữ (kèm phụ đề gốc)</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="hideOriginalSiteSub" />
+        <span>Ẩn phụ đề gốc của web (chế độ Softsub)</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="autoEnableHost" />
+        <span id="autoEnableHostLabel">Tự động bật trên trang này</span>
+      </label>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Cỡ chữ: <strong id="fontSizeVal">20px</strong></span>
+          <input type="range" id="fontSize" min="14" max="34" step="1" />
+        </label>
+        <label class="field">
+          <span>Độ mờ nền: <strong id="bgOpacityVal">78%</strong></span>
+          <input type="range" id="bgOpacity" min="0.2" max="0.95" step="0.05" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Chu kỳ quét Hardsub: <strong id="scanIntervalVal">1.2s</strong></span>
+        <input type="range" id="scanIntervalMs" min="800" max="3000" step="200" />
+      </label>
+    </section>
+
+    <footer class="footer">
+      Mẹo: Nhấn <strong>Alt+T</strong> để bật/tắt nhanh • Kéo thả khung phụ đề để đổi vị trí.
+    </footer>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
